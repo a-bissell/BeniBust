@@ -30,6 +30,7 @@ It does not bundle vendor images, keys, or
 tokens, and it does not contact vendor infrastructure.
 
 !! USE AT YOUR OWN RISK !!
+Only for use on 26.11.x
 ---
 
 ## What it does
