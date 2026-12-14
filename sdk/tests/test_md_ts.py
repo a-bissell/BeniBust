@@ -216,25 +216,14 @@ def _client(port, **kw):
     time.sleep(0.3)
     return c
 
-def test_e2e_encrypted_request_response_and_telemetry():
-    from freewheel.tracking import TrackingMonitor
+def test_e2e_encrypted_request_response():
     ident = m.Identity.generate()
     sim, resp = _sim(9071, authorized_ident=ident)
-    tm = TrackingMonitor()
     c = _client(9071, security="md-ts", identity=ident, robot_public_key=resp.public_key)
-    c._user_on_message = tm.on_message
-    tm.unseal = c.unseal
     try:
         rsp = c.request("cmd/common/ping_req", timeout=2.0)
         assert c.security_state == "md-ts" and rsp is not None, (c.security_state, rsp)
-        assert resp.session is not None and resp.session.confirmed
-        c.follow(target_id=1)                                               # sealed /cmd
-        time.sleep(1.0)
-        assert tm.state.follow_enabled is True, tm.snapshot()                # sealed telemetry decoded
-        raw = TrackingMonitor()                                             # same frames, no unseal
-        c._user_on_message = lambda ch, p: (tm.on_message(ch, p), raw.on_message(ch, p))
-        time.sleep(0.5)
-        assert raw.msgs == 0 and tm.msgs > 0                                # telemetry really is sealed
+        assert resp.session is not None and resp.session.confirmed    # MD-TS handshake + sealed round-trip
     finally:
         c.close()
         sim.stop()

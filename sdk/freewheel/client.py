@@ -359,7 +359,7 @@ class MondoClient:
     # mode over the /cmd bus. Requires a tracker already PAIRED to the robot (a
     # physical step: long-press both power buttons ~5 s). STATIC/experimental —
     # topics are recovered from the app but untested on hardware; refused in
-    # listen_only. Pair with freewheel.tracking.TrackingMonitor to read status.
+    # listen_only.
     def follow(self, target_id: int = 1, *, pos=None, target_type: int = None,
                model_version: int = None, request_mode: int = 0, seq: int = 0) -> None:
         """Start follow-me on target `target_id` (optionally set its screen position

@@ -713,9 +713,9 @@ def fetch_firmware(host: str | None, out_dir: str = "beni_fw") -> int:
     if res["missing"]:
         warn(f"not staged on this unit: {', '.join(res['missing'])}")
         info("md_upgrade keeps the outer archive under tmp/ only until the next update.")
-        info("Fallback: capture an app-driven update with `python -m freewheel.fwextract`.")
+        info("Fallback: dump the partition once rooted — `python -m freewheel.ota dump-partition hbre`.")
     if not res["downloaded"]:
-        warn("Nothing to pull. Try the capture fallback documented in BENIBUST.md.")
+        warn("Nothing to pull. Dump the partition once rooted (see BENIBUST.md).")
         return 1
     return 0
 

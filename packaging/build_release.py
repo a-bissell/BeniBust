@@ -28,27 +28,23 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 VERSION_FILE = REPO / "sdk" / "freewheel" / "__init__.py"
 
-# The SDK modules shipped here. `__init__.py` imports the whole package eagerly, so
-# this is the full module set (all stdlib) rather than only what the build path
-# reaches — keeping the release byte-identical to the tree the tests run against
-# instead of a trimmed variant. `sitl/` is the minimal loopback robot the offline
-# tests drive; it needs no web console and no hardware.
+# The SDK modules shipped here — the build/flash path (package build, the Zenoh
+# `/cmd/ota/*` control channel that mints and triggers the OTA install, and BLE
+# pairing) plus everything `__init__.py` imports. The passive first-contact probe,
+# follow-telemetry, capture/carve, and conformance tooling are intentionally not
+# part of the jailbreak and are not shipped. `sitl/` is the minimal loopback robot
+# the offline tests drive; it needs no web console and no hardware.
 JAILBREAK_MODULES = (
     "__init__.py",
+    "avb.py",
     "ble.py",
-    "capture.py",
     "client.py",
     "cmd_proto.py",
     "cmd_schemas.json",
-    "conformance.py",
     "control.py",
-    "diagnostics.py",
     "ext4.py",
-    "fwextract.py",
     "md_ts.py",
     "ota.py",
-    "probe.py",
-    "tracking.py",
     "transport.py",
     "zenoh.py",
     "zenoh_pico.py",

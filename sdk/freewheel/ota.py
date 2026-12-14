@@ -2465,7 +2465,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     p_tree = sub.add_parser(
         "pull-workdir",
-        help="Enumerate md_upgrade's work dir and grab EVERYTHING (the original capture method)",
+        help="Enumerate md_upgrade's work dir and grab EVERYTHING it still has staged",
     )
     p_tree.add_argument("--host", default="192.168.7.1")
     p_tree.add_argument("--port", type=int, default=DEFAULT_OTA_PORT)
@@ -2587,8 +2587,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"== firmware staged on {args.host} (:8085 {client.scheme}) ==")
             if not payload["artifacts"]:
                 print("  (nothing found — this robot's md_upgrade work dir has been cleaned)")
-                print("  Fallbacks: capture an update with `python -m freewheel.fwextract`, or read")
-                print("  the partition directly once rooted (`dd if=/dev/block/platform/by-name/hbre`).")
+                print("  Fallback: dump the partition directly once rooted")
+                print("  (`python -m freewheel.ota dump-partition hbre --host <IP>`).")
                 return 1
             for a in payload["artifacts"]:
                 print(f"  {a['size'] / 1e6:9.1f} MB  {a['path']}")
@@ -2612,7 +2612,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             if res["missing"]:
                 print(f"  [!] not staged on this unit: {', '.join(res['missing'])}")
                 print("      md_upgrade keeps the outer archive under tmp/ only until the next OTA;")
-                print("      if it is gone, capture an app update with `python -m freewheel.fwextract`.")
+                print("      if it is gone, dump the partition directly once rooted")
+                print("      (`python -m freewheel.ota dump-partition hbre --host <IP>`).")
             return 0 if res["downloaded"] else 1
 
         if args.cmd == "pull-workdir":

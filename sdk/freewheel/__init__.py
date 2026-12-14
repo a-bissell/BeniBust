@@ -7,7 +7,6 @@ Untested against hardware; see README.md for the assumptions to verify first.
 from .client import MondoClient
 from .control import (ControlState, pack_control, unpack_control, map2000, map62,
                       twist_to_axes, fields_to_twist, height_m_to_field)
-from .diagnostics import RxMonitor
 from .transport import UcpTransport
 from .zenoh import (ZenohLink, ZenohMonitor, ZenohPublisher, ZenohFrame, FrameType,
                     iter_frames, encode_connect, encode_ready, encode_close, encode_data,
@@ -15,19 +14,14 @@ from .zenoh import (ZenohLink, ZenohMonitor, ZenohPublisher, ZenohFrame, FrameTy
 from .zenoh_pico import (ZenohPicoDecoder, Put, Del, DeclareKeyExpr, Encoding,
                          Timestamp, decode_batch as decode_zenoh_batch,
                          encode_put, encode_del, encode_frame, encode_declare_subscriber)
-from . import cmd_proto, zenoh_session, capture, conformance, probe, tracking, fwextract, ext4
-from .fwextract import extract_from_pcap, extract_from_http, FirmwarePart
+from . import cmd_proto, zenoh_session, ext4
 from .cmd_proto import build_cmd, decode_cmd, message_for_topic, response_topic
-from .capture import Capture, read_capture, decode_capture, summarize
-from .conformance import check_capture
 from .ext4 import Ext4Image
-from .probe import Probe, ProbeReport
-from .tracking import TrackingMonitor, TrackingState
 
 __all__ = [
     "MondoClient", "ControlState", "pack_control", "unpack_control",
     "map2000", "map62", "twist_to_axes", "fields_to_twist", "height_m_to_field",
-    "UcpTransport", "RxMonitor",
+    "UcpTransport",
     "ZenohLink", "ZenohMonitor", "ZenohPublisher", "ZenohFrame", "FrameType",
     "iter_frames", "encode_connect", "encode_ready", "encode_close", "encode_data",
     "keyexpr_candidates",
@@ -38,10 +32,7 @@ __all__ = [
     "zenoh_session", "ble",
     "BleDeviceInfo", "BleError", "BleFrame", "BlePairingResult", "BleStreamParser",
     "SimBlePeripheral", "SoftApCredentials", "pair_and_get_softap", "scan_ble", "setup_robot_wifi",
-    "capture", "conformance", "probe", "tracking", "fwextract", "ext4", "ota",
-    "Capture", "read_capture", "decode_capture", "summarize", "check_capture",
-    "Probe", "ProbeReport", "TrackingMonitor", "TrackingState",
-    "extract_from_pcap", "extract_from_http", "FirmwarePart",
+    "ext4", "ota",
     "Ext4Image",
 ]
 __version__ = "0.0.1"
