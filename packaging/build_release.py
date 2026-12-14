@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the self-contained BeniBust release zip for secondary verification.
+"""Build the self-contained Latchkey release zip for secondary verification.
 
 The repo carries research notes, simulators, and captured evidence that a second
 verifier doesn't need. This assembles the **jailbreak only** — the SDK modules the
@@ -7,10 +7,10 @@ build and flash path actually imports, the CLI entry point, the read-only probe,
 and the operating docs — into one zip that runs from a clean checkout with no
 `pip install` of anything in this project.
 
-    python3 packaging/build_release.py            # -> dist/benibust-<ver>.zip
+    python3 packaging/build_release.py            # -> dist/latchkey-<ver>.zip
     python3 packaging/build_release.py --with-tests   # include the offline suites
 
-The zip root is `benibust-release/`, so an unzip gives one directory.
+The zip root is `latchkey-release/`, so an unzip gives one directory.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ JAILBREAK_MODULES = (
 # Read-only diagnostics the verifier will want; imports only client + ota.
 TOOLS = ("beni_probe.py",)
 
-DOCS = ("docs/BENIBUST.md",)
+DOCS = ("docs/LATCHKEY.md",)
 
 TEST_FILES = ("test_ota.py", "test_ble.py", "test_md_ts.py", "test_cmd_proto.py",
               "test_transport.py", "test_zenoh_pico.py", "test_request.py",
@@ -78,7 +78,7 @@ def _copy(src: Path, dest: Path) -> None:
 
 
 def stage(root: Path, *, with_tests: bool) -> Path:
-    out = root / "benibust-release"
+    out = root / "latchkey-release"
     (out / "sdk" / "freewheel").mkdir(parents=True)
 
     for name in JAILBREAK_MODULES:
@@ -90,7 +90,7 @@ def stage(root: Path, *, with_tests: bool) -> Path:
     for name in DOCS:
         _copy(REPO / name, out / "docs" / Path(name).name)
 
-    _copy(REPO / "benibust.py", out / "benibust.py")
+    _copy(REPO / "latchkey.py", out / "latchkey.py")
     # Required attribution: the release bundles the modules NOTICE covers.
     _copy(REPO / "NOTICE", out / "NOTICE")
     for extra in ("PACKAGING-README.md", "requirements.txt"):
@@ -140,7 +140,7 @@ def write_manifest(out: Path, prov: dict, *, with_tests: bool) -> None:
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         entries.append({"path": rel, "bytes": path.stat().st_size, "sha256": digest})
     manifest = {
-        "package": "benibust-release",
+        "package": "latchkey-release",
         **prov,
         "includes_tests": with_tests,
         "file_count": len(entries),
@@ -152,7 +152,7 @@ def write_manifest(out: Path, prov: dict, *, with_tests: bool) -> None:
 def build(dest: Path, *, with_tests: bool) -> Path:
     prov = provenance()
     suffix = "-tests" if with_tests else ""
-    dest = dest / f"benibust-{prov['version']}{suffix}.zip"
+    dest = dest / f"latchkey-{prov['version']}{suffix}.zip"
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="fw_release_") as tmp:
         out = stage(Path(tmp), with_tests=with_tests)
@@ -165,7 +165,7 @@ def build(dest: Path, *, with_tests: bool) -> Path:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Build the BeniBust release zip")
+    ap = argparse.ArgumentParser(description="Build the Latchkey release zip")
     ap.add_argument("--out", default=str(REPO / "dist"), help="output directory (default: dist/)")
     ap.add_argument("--with-tests", action="store_true", help="include the offline test suites")
     args = ap.parse_args()

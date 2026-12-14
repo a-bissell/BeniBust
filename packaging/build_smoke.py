@@ -3,7 +3,7 @@
 
 Invoked by `packaging/verify_release.py` with the release root as argv[1]. Builds a
 synthetic stock base plus genuine `mke2fs` ext4 images, then runs the actual
-`benibust.build_package` + `freewheel.ota.verify_package` path and asserts the
+`latchkey.build_package` + `freewheel.ota.verify_package` path and asserts the
 result — so a broken bundle fails here rather than on the verifier's bench.
 
 Prints RELEASE_BUILD_OK on success.
@@ -24,7 +24,7 @@ ROOT = Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "sdk"))
 
-import benibust as fr           # noqa: E402
+import latchkey as fr           # noqa: E402
 from freewheel import ota             # noqa: E402
 from freewheel.ext4 import Ext4Image  # noqa: E402
 

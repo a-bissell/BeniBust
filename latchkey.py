@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BeniBust: owner root for Beni/Mondo X5 robots (right-to-repair jailbreak).
+"""Latchkey: owner root for Beni/Mondo X5 robots (right-to-repair jailbreak).
 
 Builds an OTA package that installs a key-only root SSH server via the unsigned
 hbre partition (with an AP-only telnet fallback), uploads it, triggers the OTA,
@@ -7,13 +7,13 @@ and verifies access. Owner-initiated, reversible, and built from firmware you
 supply — no vendor images or secrets are bundled.
 
 Modes:
-    benibust.py                    # build + flash + verify
-    benibust.py --scan             # read-only device scan
-    benibust.py --shell            # connect to an existing root channel
-    benibust.py --restore PKG      # flash a stock vendor package (rollback)
-    benibust.py --dry-run          # build only, do not flash
-    benibust.py --skip-build PKG   # flash a pre-built package
-    benibust.py --fetch-firmware   # pull your own images off the robot first
+    latchkey.py                    # build + flash + verify
+    latchkey.py --scan             # read-only device scan
+    latchkey.py --shell            # connect to an existing root channel
+    latchkey.py --restore PKG      # flash a stock vendor package (rollback)
+    latchkey.py --dry-run          # build only, do not flash
+    latchkey.py --skip-build PKG   # flash a pre-built package
+    latchkey.py --fetch-firmware   # pull your own images off the robot first
 
 Payloads:
     --payload both   key-only sshd on :2222 + AP-only telnet fallback (default)
@@ -25,15 +25,15 @@ when enabled, binds only to the robot AP (192.168.7.1:23/:2323).
 
 Requires: this repo's `sdk/` (bundled — no pip installs), `e2fsprogs`, `ssh-keygen`,
 and (for a secure_v2 robot) the `cryptography` package. You need two artifacts off
-your own hardware, and BeniBust can now fetch both:
+your own hardware, and Latchkey can now fetch both:
 
-    python3 benibust.py --fetch-firmware     # all_in_one.zip + hbre.img from your robot
+    python3 latchkey.py --fetch-firmware     # all_in_one.zip + hbre.img from your robot
     python3 -m freewheel.ota extract-token ~/Downloads/MondoApp.apk   # your media bearer
 
-Neither a third-party SDK nor its patch tool is required. See BENIBUST.md §"Getting
+Neither a third-party SDK nor its patch tool is required. See LATCHKEY.md §"Getting
 your own key and firmware" for the full walkthrough.
 
-For personally-owned devices only. See BENIBUST.md for scope, disclosure, and
+For personally-owned devices only. See LATCHKEY.md for scope, disclosure, and
 restore guidance.
 """
 from __future__ import annotations
@@ -52,7 +52,7 @@ import zipfile
 from pathlib import Path
 
 # The SDK lives next to this script; make `freewheel` importable without an install
-# so `python3 benibust.py` works straight out of a clone.
+# so `python3 latchkey.py` works straight out of a clone.
 _SDK_DIR = Path(__file__).resolve().parent / "sdk"
 if _SDK_DIR.is_dir() and str(_SDK_DIR) not in sys.path:
     sys.path.insert(0, str(_SDK_DIR))
@@ -100,7 +100,7 @@ Subsystem sftp internal-sftp
 def build_wrapper(payload: str, ssh_port: int) -> bytes:
     lines = [
         "#!/bin/sh",
-        "# BeniBust hbre boot hook (owner root; right-to-repair).",
+        "# Latchkey hbre boot hook (owner root; right-to-repair).",
         "",
     ]
     if payload in ("ssh", "both"):
@@ -144,7 +144,7 @@ def ensure_ssh_key(path: Path) -> str:
         path.parent.mkdir(parents=True, exist_ok=True)
         step(f"Generating SSH key {path}")
         r = subprocess.run(
-            ["ssh-keygen", "-t", "ed25519", "-f", str(path), "-N", "", "-C", "benibust"],
+            ["ssh-keygen", "-t", "ed25519", "-f", str(path), "-N", "", "-C", "latchkey"],
             capture_output=True, text=True,
         )
         if r.returncode != 0:
@@ -265,7 +265,7 @@ def find_base_zip(explicit: str | None) -> Path:
     die(
         "Could not find V26.11 all_in_one.zip.\n"
         "  Pull it off your own robot (USB-C 192.168.123.1 or AP 192.168.7.1):\n"
-        "      python3 benibust.py --fetch-firmware\n"
+        "      python3 latchkey.py --fetch-firmware\n"
         "  or supply it with --base PATH, or place it at:\n"
         f"    {KNOWN_BASE_LOCATIONS[0]}"
     )
@@ -302,7 +302,7 @@ def find_hbre_img(explicit: str | None) -> Path:
         "  Best source: dump the partition off your own robot (needs a root shell):\n"
         "      python3 -m freewheel.ota dump-partition hbre --host <robot-ip>\n"
         "  Without root, pull the copy md_upgrade already staged:\n"
-        "      python3 benibust.py --fetch-firmware\n"
+        "      python3 latchkey.py --fetch-firmware\n"
         "  Or supply it with --hbre PATH (it also ships inside a vendor V26.09 package,\n"
         "  in the 0300 inner zip)."
     )
@@ -467,7 +467,7 @@ def build_package(base_zip: Path, hbre_img: Path, output: Path,
         cfg_name = f"lz110_0000_V{version}_{date_str}.mass.cfg.plain.unsign"
         cfg_text = f"""[package]
 version = '{version}'
-package_id = 'benibust_{date_str}'
+package_id = 'latchkey_{date_str}'
 created_at = '{time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}'
 
 [[firmwares]]
@@ -513,7 +513,7 @@ global_timeout = 3600
             output,
             base_zip_path=base_zip,
             allow_unsafe_x5_override=True,
-            logical_filename=f"V{version}_lz110_benibust.zip",
+            logical_filename=f"V{version}_lz110_latchkey.zip",
         )
         for w in report.warnings:
             warn(w)
@@ -550,7 +550,7 @@ def upload_package(pkg_path: Path, host: str, base_zip_path: Path | None = None)
         progress=progress_bar,
         log=lambda m: info(m),
         base_zip_path=base_zip_path,
-        # BeniBust patches ota_process by design, so the protected-file CRC gate is
+        # Latchkey patches ota_process by design, so the protected-file CRC gate is
         # expected to fire; the mondo pairing and mixed-module gates are NOT overridden.
         allow_unsafe_x5_override=True,
     )
@@ -636,7 +636,7 @@ def verify_root(host: str, ssh_port: int = 2222, ssh_key: Path = DEFAULT_SSH_KEY
             ok(f"key-only SSH root on :{ssh_port}")
             print()
             print("  " + "=" * 60)
-            print("  BENIBUST ROOT ACHIEVED")
+            print("  LATCHKEY ROOT ACHIEVED")
             print()
             print(f"    ssh -p {ssh_port} -i {Path(ssh_key).expanduser()} root@{host}")
             print()
@@ -715,7 +715,7 @@ def fetch_firmware(host: str | None, out_dir: str = "beni_fw") -> int:
         info("md_upgrade keeps the outer archive under tmp/ only until the next update.")
         info("Fallback: dump the partition once rooted — `python -m freewheel.ota dump-partition hbre`.")
     if not res["downloaded"]:
-        warn("Nothing to pull. Dump the partition once rooted (see BENIBUST.md).")
+        warn("Nothing to pull. Dump the partition once rooted (see LATCHKEY.md).")
         return 1
     return 0
 
@@ -741,7 +741,7 @@ def connect_shell(host: str, ssh_key: Path, ssh_port: int) -> int:
             time.sleep(0.5)
             t.interact()
             return 0
-    die("No root channel on :2222/:23/:2323. Is BeniBust installed and the robot reachable?")
+    die("No root channel on :2222/:23/:2323. Is Latchkey installed and the robot reachable?")
 
 
 def backup_state(host: str, ssh_key: Path, ssh_port: int, outdir: str) -> int:
@@ -799,9 +799,9 @@ def die(msg: str):
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        prog="benibust",
-        description="BeniBust — owner root for Beni/Mondo X5 (right-to-repair jailbreak).",
-        epilog="Owner-initiated; use only on hardware you own. See BENIBUST.md.",
+        prog="latchkey",
+        description="Latchkey — owner root for Beni/Mondo X5 (right-to-repair jailbreak).",
+        epilog="Owner-initiated; use only on hardware you own. See LATCHKEY.md.",
     )
     p.add_argument("--host", metavar="IP",
                    help="Robot IP (default: auto-discover)")
@@ -831,7 +831,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--backup-dir", metavar="DIR", default=None,
                    help="after root, save a device state snapshot here")
     p.add_argument("--restore", metavar="PKG", default=None,
-                   help="flash a stock vendor package (rollback) instead of building BeniBust")
+                   help="flash a stock vendor package (rollback) instead of building Latchkey")
     p.add_argument("--scan", action="store_true",
                    help="read-only device scan and exit")
     p.add_argument("--fetch-firmware", action="store_true",
@@ -844,7 +844,7 @@ def parse_args() -> argparse.Namespace:
 
 
 CONSENT = """\
-BeniBust is an owner-initiated right-to-repair tool. Use it only on devices you
+Latchkey is an owner-initiated right-to-repair tool. Use it only on devices you
 own. It writes the inactive A/B slot through the device's OTA interface; keep a
 vendor full package for restore. Do not use it remotely or on third-party
 hardware. Keep vendor communication open for responsible disclosure.
@@ -868,7 +868,7 @@ def main() -> int:
 
     print("\033[1;37m")
     print("  ╔══════════════════════════════════════════╗")
-    print("  ║             B E N I B U S T              ║")
+    print("  ║             L A T C H K E Y              ║")
     print("  ║   owner root for Beni/Mondo X5 (LZ110)   ║")
     print("  ║  right-to-repair jailbreak — own device  ║")
     print("  ╚══════════════════════════════════════════╝")
@@ -911,7 +911,7 @@ def main() -> int:
         ok(f"Stock hbre.img: {hbre_img} ({hbre_img.stat().st_size / 1e6:.0f} MB)")
 
         version = args.version or f"26.11.19.{int(time.time()) % 100:02d}"
-        output = Path(args.output) if args.output else Path(f"beni_fw/build_26.11/V{version}_lz110_benibust.zip")
+        output = Path(args.output) if args.output else Path(f"beni_fw/build_26.11/V{version}_lz110_latchkey.zip")
         output.parent.mkdir(parents=True, exist_ok=True)
 
         with tempfile.TemporaryDirectory(prefix="freewheel_") as tmp:
@@ -957,7 +957,7 @@ def main() -> int:
     monitor_ota(host, timeout_sec=300)
 
     if args.restore:
-        warn("Restore note: a stock V26.11 package has no hbre, so it won't undo BeniBust.")
+        warn("Restore note: a stock V26.11 package has no hbre, so it won't undo Latchkey.")
         warn("Keep your own pristine dump (`python -m freewheel.ota dump-partition hbre --slot a|b`)")
         warn("or a vendor full package that includes hbre, then verify the intended slot boots.")
         return 0
@@ -968,8 +968,8 @@ def main() -> int:
 
     if not verify_root(host, args.ssh_port, ssh_key):
         info("Try reconnecting to the robot AP (Beni-xxxxxx) and running:")
-        info(f"  python3 benibust.py --host {ROBOT_AP_IP} --scan")
-        info(f"  python3 benibust.py --host {ROBOT_AP_IP} --shell")
+        info(f"  python3 latchkey.py --host {ROBOT_AP_IP} --scan")
+        info(f"  python3 latchkey.py --host {ROBOT_AP_IP} --shell")
         return 1
 
     if args.backup_dir:

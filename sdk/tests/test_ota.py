@@ -1456,13 +1456,13 @@ def test_no_external_sdk_import_surface():
     assert r.returncode == 0, r.stderr
     assert "5500fdb0" in r.stdout
 
-    # `benibust.py` (the jailbreak CLI) must import and describe itself with
+    # `latchkey.py` (the jailbreak CLI) must import and describe itself with
     # every external SDK module blocked outright.
-    root = Path(SDK_DIR).parent / "benibust.py"
+    root = Path(SDK_DIR).parent / "latchkey.py"
     code = (
         "import sys;"
         + "".join(f"sys.modules[{m!r}]=None;" for m in blocked) +
-        f"sys.argv=['benibust.py','--help'];"
+        f"sys.argv=['latchkey.py','--help'];"
         f"exec(compile(open({str(root)!r}).read(), {str(root)!r}, 'exec'), {{'__name__':'__main__','__file__':{str(root)!r}}})"
     )
     r = subprocess.run([sys.executable, "-c", code], cwd=str(root.parent),
@@ -1496,13 +1496,13 @@ def _real_ext4_with(path: Path, files: dict[str, bytes], size_mb: int = 24) -> b
     return True
 
 
-def test_benibust_builds_a_package_without_external_sdk():
+def test_latchkey_builds_a_package_without_external_sdk():
     """End-to-end: real ext4 images in, verified OTA package out — external SDKs blocked."""
     if not _has_mke2fs():
         print("    (skipped: mke2fs not available)")
         return
     root_dir = Path(SDK_DIR).parent
-    script = root_dir / "benibust.py"
+    script = root_dir / "latchkey.py"
     out = _tmpdir() / "build"
     out.mkdir()
 
@@ -1519,7 +1519,7 @@ for _m in {_BLOCKED_EXTERNAL_MODULES!r}:
     sys.modules[_m] = None
 import json, zipfile, hashlib, struct
 from pathlib import Path
-import benibust as fr
+import latchkey as fr
 from freewheel import ota
 
 base = Path({str(out / "all_in_one.zip")!r})
@@ -1596,7 +1596,7 @@ print("BUILD_OK")
     assert "BUILD_OK" in r.stdout, (r.stdout[-4000:], r.stderr[-4000:])
 
 
-def test_benibust_builds_every_payload_variant():
+def test_latchkey_builds_every_payload_variant():
     """Both/telnet/ssh payloads each produce a verified, fsck-clean package."""
     if not _has_mke2fs():
         print("    (skipped: mke2fs not available)")
@@ -1624,7 +1624,7 @@ import hashlib, io, json, struct, sys, zipfile
 from pathlib import Path
 sys.path.insert(0, %r)
 sys.path.insert(0, %r)
-import benibust as fr
+import latchkey as fr
 from freewheel import ota
 from freewheel.ext4 import Ext4Image
 
@@ -1888,7 +1888,7 @@ def test_hbre_validation_requires_the_exact_partition_size():
 import sys
 sys.path.insert(0, {str(root_dir)!r})
 sys.path.insert(0, {str(SDK_DIR)!r})
-import benibust as fr
+import latchkey as fr
 assert fr.HBRE_PARTITION_BYTES == 157_286_400, fr.HBRE_PARTITION_BYTES
 try:
     fr.find_hbre_img({str(Path("/nonexistent_small.img"))!r})
@@ -1904,7 +1904,7 @@ print("SIZE_CONSTANT_OK")
 import sys
 sys.path.insert(0, {str(root_dir)!r})
 sys.path.insert(0, {str(SDK_DIR)!r})
-import benibust as fr
+import latchkey as fr
 try:
     fr.find_hbre_img({str(small)!r})
 except SystemExit as exc:

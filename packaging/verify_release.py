@@ -53,8 +53,8 @@ def verify(zip_path: Path, *, with_tests: bool) -> int:
     home.mkdir()
     with zipfile.ZipFile(zip_path) as zf:
         zf.extractall(tmp / "x")
-    root = tmp / "x" / "benibust-release"
-    check(root.is_dir(), "archive unpacks to benibust-release/")
+    root = tmp / "x" / "latchkey-release"
+    check(root.is_dir(), "archive unpacks to latchkey-release/")
 
     env = clean_env(home)
     print(f"\n[{zip_path.name}] clean env: PYTHONPATH unset, HOME={home}\n")
@@ -74,8 +74,8 @@ def verify(zip_path: Path, *, with_tests: bool) -> int:
           "NOTICE present and carries the Apache-2.0 attribution")
 
     # --- entry points, no PYTHONPATH ---------------------------------------
-    r = run([sys.executable, "benibust.py", "--help"], root, env)
-    check(r.returncode == 0, "benibust.py --help runs with no setup")
+    r = run([sys.executable, "latchkey.py", "--help"], root, env)
+    check(r.returncode == 0, "latchkey.py --help runs with no setup")
 
     r = run([sys.executable, "tools/beni_probe.py", "--help"], root, env)
     check(r.returncode == 0,
@@ -150,7 +150,7 @@ def main() -> int:
 
     suffix = "-tests" if args.with_tests else ""
     zip_path = Path(args.zip) if args.zip else (
-        Path(args.out) / f"benibust-{package_version()}{suffix}.zip")
+        Path(args.out) / f"latchkey-{package_version()}{suffix}.zip")
     if not zip_path.is_file():
         print(f"no such archive: {zip_path}", file=sys.stderr)
         return 2

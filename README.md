@@ -1,10 +1,10 @@
 ```
-██████╗ ███████╗███╗   ██╗██╗██████╗ ██╗   ██╗███████╗████████╗
-██╔══██╗██╔════╝████╗  ██║██║██╔══██╗██║   ██║██╔════╝╚══██╔══╝
-██████╔╝█████╗  ██╔██╗ ██║██║██████╔╝██║   ██║███████╗   ██║   
-██╔══██╗██╔══╝  ██║╚██╗██║██║██╔══██╗██║   ██║╚════██║   ██║   
-██████╔╝███████╗██║ ╚████║██║██████╔╝╚██████╔╝███████║   ██║   
-╚═════╝ ╚══════╝╚═╝  ╚═══╝╚═╝╚═════╝  ╚═════╝ ╚══════╝   ╚═╝   
+██╗      █████╗ ████████╗ ██████╗██╗  ██╗██╗  ██╗███████╗██╗   ██╗
+██║     ██╔══██╗╚══██╔══╝██╔════╝██║  ██║██║ ██╔╝██╔════╝╚██╗ ██╔╝
+██║     ███████║   ██║   ██║     ███████║█████╔╝ █████╗   ╚████╔╝
+██║     ██╔══██║   ██║   ██║     ██╔══██║██╔═██╗ ██╔══╝    ╚██╔╝
+███████╗██║  ██║   ██║   ╚██████╗██║  ██║██║  ██╗███████╗   ██║
+╚══════╝╚═╝  ╚═╝   ╚═╝    ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝   ╚═╝
 ```
 
 <p align="center">
@@ -20,7 +20,7 @@
 
 </div>
 
-BeniBust installs a key-only root SSH server on your own robot's unsigned `hbre`
+Latchkey installs a key-only root SSH server on your own robot's unsigned `hbre`
 partition, with an AP-only telnet fallback. 
 
 It is owner-initiated, reversible, and
@@ -38,7 +38,7 @@ Only for use on 26.11.x
 1. Takes your own stock V26.11 `0300` firmware and an `hbre.img` from your own robot.
 2. Patches the **package-supplied `ota_process`** with a single ARM64 branch so the
    LZ100 partition allowlist admits `hbre`. The stock verity images are untouched.
-3. Adds a BeniBust boot hook to `hbre`:
+3. Adds a Latchkey boot hook to `hbre`:
    - **SSH** (default): a key-only `md_sshd` on `:2222`, with host keys and authorized
      keys in `/private/freewheel` (persistent across updates of the slot).
    - **Telnet** (default fallback): BusyBox `telnetd` bound **only** to the robot AP
@@ -47,7 +47,7 @@ Only for use on 26.11.x
 4. Uploads the package through the device's own OTA interface, installs it to the
    inactive A/B slot, reboots, and verifies root.
 5. `/md` dm-verity, the signed boot chain and the TEE authorized-debug gate remain
-   intact. BeniBust does not modify them.
+   intact. Latchkey does not modify them.
 
 The `md_sshd` binary is extracted from **your** `system.img`; only the public key you
 provide is placed in the package. The private key stays on your host.
@@ -71,7 +71,7 @@ your home LAN.
 
 ## The three things you supply
 
-Nothing here is bundled. BeniBust ships **proof** that you recovered the right values,
+Nothing here is bundled. Latchkey ships **proof** that you recovered the right values,
 not the values themselves.
 
 ### 1. The media bearer token
@@ -91,7 +91,7 @@ is right, not a guess. `show-token` tells you what currently resolves.
 ### 2. `hbre.img` — from your own robot
 
 Preferred: dump the partition off the device (needs a root shell — from a previous
-BeniBust flash, or UART):
+Latchkey flash, or UART):
 
 ```sh
 python3 -m freewheel.ota dump-partition hbre --host <robot-ip>
@@ -124,24 +124,24 @@ python3 -m freewheel.ota doctor      # exit 1 if anything is missing
 
 ## Build
 
-The jailbreak itself needs no setup — `benibust.py` adds `sdk/` to `sys.path`:
+The jailbreak itself needs no setup — `latchkey.py` adds `sdk/` to `sys.path`:
 
 ```sh
-python3 benibust.py --help
+python3 latchkey.py --help
 
 # Build only: no network, no flashing. Patches ota_process, builds the hbre image,
 # repacks both zips, and runs the full anti-brick verification on the result.
-python3 benibust.py --dry-run --i-own-this-device
+python3 latchkey.py --dry-run --i-own-this-device
 
 # Read-only device check before touching anything
-python3 benibust.py --scan
+python3 latchkey.py --scan
 python3 tools/beni_probe.py --host <robot-ip>
 ```
 
 To produce the distributable release zip:
 
 ```sh
-python3 packaging/build_release.py               # -> dist/benibust-<version>.zip
+python3 packaging/build_release.py               # -> dist/latchkey-<version>.zip
 python3 packaging/build_release.py --with-tests  # include the offline suites
 ```
 
@@ -172,7 +172,7 @@ PYTHONPATH=$PWD/sdk python3 -m pytest sdk/tests -q
 
 **Keep a pristine `hbre.img` before you flash.** `dump-partition --slot a|b` gets it.
 A stock V26.11 package does *not* include `hbre`, so re-flashing stock will **not**
-undo BeniBust on its own; you need your own dump or a vendor full package that ships
+undo Latchkey on its own; you need your own dump or a vendor full package that ships
 `hbre`.
 
 To restore, dump the pristine image from the slot you did not modify while still
@@ -182,10 +182,10 @@ rooted, then re-flash it (or a vendor full package that includes `hbre`):
 python3 -m freewheel.ota dump-partition hbre --host <robot-ip> --slot a   # or --slot b
 ```
 
-If you have root, `/private/freewheel` holds the BeniBust keys and host keys, and
-`cam-service.bak` (if present) is the pre-BeniBust wrapper. The original camera binary
+If you have root, `/private/freewheel` holds the Latchkey keys and host keys, and
+`cam-service.bak` (if present) is the pre-Latchkey wrapper. The original camera binary
 remains at `/usr/hobot/bin/cam-service.real`.
 
-Full detail — the key/firmware walkthrough, discovery chain, fallbacks, safety notes — is in [`docs/BENIBUST.md`](docs/BENIBUST.md).
+Full detail — the key/firmware walkthrough, discovery chain, fallbacks, safety notes — is in [`docs/LATCHKEY.md`](docs/LATCHKEY.md).
 
 ---

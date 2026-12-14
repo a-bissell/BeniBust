@@ -1,8 +1,8 @@
-# BeniBust
+# Latchkey
 
 **Owner root for the Mondo/Beni LZ110 X5 robot — a right-to-repair jailbreak.**
 
-BeniBust installs a key-only root SSH server on the robot's unsigned `hbre`
+Latchkey installs a key-only root SSH server on the robot's unsigned `hbre`
 partition, with an AP-only telnet fallback. It is owner-initiated, reversible,
 and built entirely from firmware you supply. It does not bundle vendor images,
 keys, or tokens, and it does not contact vendor infrastructure.
@@ -21,7 +21,7 @@ keys, or tokens, and it does not contact vendor infrastructure.
 2. Patches the **package-supplied `ota_process`** with a single ARM64 branch so
    the LZ100 partition allowlist admits `hbre` (the stock verity images are
    untouched).
-3. Adds a BeniBust boot hook to `hbre`:
+3. Adds a Latchkey boot hook to `hbre`:
    - **SSH** (default): a key-only `md_sshd` on `:2222`, with host keys and keys
      in `/private/freewheel` (persistent).
    - **Telnet** (default fallback): BusyBox `telnetd` bound **only to the robot
@@ -31,7 +31,7 @@ keys, or tokens, and it does not contact vendor infrastructure.
 4. Uploads the package through the device's OTA interface, installs it to the
    inactive A/B slot, reboots, and verifies root.
 5. `/md` dm-verity, the signed boot chain, and the TEE authorized-debug gate
-   remain intact. BeniBust does not modify them.
+   remain intact. Latchkey does not modify them.
 
 The `md_sshd` binary is extracted from **your** `system.img`; only the public key
 you provide is placed in the package. The private key stays on your host.
@@ -42,7 +42,7 @@ you provide is placed in the package. The private key stays on your host.
 
 - Python 3.10+ (stdlib only; the optional encrypted `secure_v2` session needs `cryptography`).
 - `e2fsprogs` (`debugfs`, `dumpe2fs`, `e2fsck`) and `ssh-keygen`.
-- **Your own bare-metal artifacts**, both of which BeniBust now fetches for you:
+- **Your own bare-metal artifacts**, both of which Latchkey now fetches for you:
   - the retail **media bearer token** (a plaintext constant inside your own copy of
     `MondoApp.apk`) — recovered and digest-verified, never bundled here;
   - the stock **V26.11 `all_in_one.zip`** and **`hbre.img`** — pulled straight off
@@ -60,7 +60,7 @@ python3 -m freewheel.ota doctor
 
 ## Getting your own key and firmware
 
-BeniBust used to need a third-party SDK install plus hand-staged vendor images. Both
+Latchkey used to need a third-party SDK install plus hand-staged vendor images. Both
 are gone. You need two things off hardware you already own, and there's a command for each.
 
 ### 1. Your media bearer token (from your own copy of the app)
@@ -88,7 +88,7 @@ the token to `~/.config/freewheel/media_token` with mode `0600`. If you captured
 another way, `python3 -m freewheel.ota set-token` verifies and stores it; `show-token`
 tells you which source currently resolves.
 
-Resolution order everywhere in BeniBust (so an existing install keeps working):
+Resolution order everywhere in Latchkey (so an existing install keeps working):
 
 1. `--bearer-token` / explicit argument
 2. `$FREEWHEEL_MEDIA_TOKEN`
@@ -146,12 +146,12 @@ beni_fw/mirror/extract_<uuid>/x5_0300/hbre.img
 | Artifact | Where it lives on the robot | Why you need it |
 |---|---|---|
 | `all_in_one.zip` (~590 MB) | `tmp/all_in_one.zip` | stock X5 images, `ota_process`, `system.img` (contains `sshd`) |
-| `hbre.img` (~157 MB) | `extract_<uuid>/x5_0300/hbre.img` | the unsigned partition BeniBust patches |
+| `hbre.img` (~157 MB) | `extract_<uuid>/x5_0300/hbre.img` | the unsigned partition Latchkey patches |
 
 #### The exact image: dump the partition (needs root)
 
 `md_upgrade` only holds what it last unpacked, and it cleans up. Once you have a shell —
-from a previous BeniBust flash, or UART — read the block device directly. This is
+from a previous Latchkey flash, or UART — read the block device directly. This is
 byte-exact and always matches the firmware actually on the robot:
 
 ```sh
@@ -162,7 +162,7 @@ python3 -m freewheel.ota dump-partition hbre --host 192.168.7.1
 Two details that matter:
 
 - **`--slot` selects the A/B slot.** `current` (the default) follows
-  `/dev/block/platform/by-name/hbre`, i.e. whatever slot booted. After a BeniBust
+  `/dev/block/platform/by-name/hbre`, i.e. whatever slot booted. After a Latchkey
   flash that is *your modified* image — the pristine original is on the other slot, so
   use `--slot a` / `--slot b` to pin it explicitly. That's how you recover a clean
   `hbre` from a robot whose vendor package you no longer have.
@@ -195,36 +195,36 @@ Two details that matter:
 
 ```sh
 python3 -m freewheel.ota doctor        # all rows must read "ok"
-python3 benibust.py --i-own-this-device
+python3 latchkey.py --i-own-this-device
 ```
 
 ## Usage
 
 ```sh
 # Read-only scan
-python3 benibust.py --scan
+python3 latchkey.py --scan
 
 # Pull your own firmware off the robot first, then build + flash + verify
-python3 benibust.py --fetch-firmware
-python3 benibust.py --i-own-this-device
+python3 latchkey.py --fetch-firmware
+python3 latchkey.py --i-own-this-device
 
 # Build + flash + verify (default: SSH + AP-only telnet fallback)
-python3 benibust.py --i-own-this-device
+python3 latchkey.py --i-own-this-device
 
 # SSH only (no telnet)
-python3 benibust.py --payload ssh --i-own-this-device
+python3 latchkey.py --payload ssh --i-own-this-device
 
 # Build only
-python3 benibust.py --dry-run --i-own-this-device
+python3 latchkey.py --dry-run --i-own-this-device
 
 # Connect to an existing root channel
-python3 benibust.py --shell
+python3 latchkey.py --shell
 
 # Save a device state snapshot after root
-python3 benibust.py --i-own-this-device --backup-dir ./benibust-state
+python3 latchkey.py --i-own-this-device --backup-dir ./latchkey-state
 
 # Roll back by flashing a stock package (e.g. your own pre-FW dump, repackaged)
-python3 benibust.py --restore /path/to/vendor_or_dump_package.zip
+python3 latchkey.py --restore /path/to/vendor_or_dump_package.zip
 ```
 
 The SSH key defaults to `~/.ssh/freewheel_ed25519` (created if missing).
@@ -243,7 +243,7 @@ python3 -c 'import telnetlib,time; t=telnetlib.Telnet("192.168.7.1",23,timeout=1
 
 ## Restore / rollback
 
-BeniBust writes only the inactive slot's `hbre` (plus stock verity images).
+Latchkey writes only the inactive slot's `hbre` (plus stock verity images).
 To restore the vendor `hbre`, dump the pristine image **from the slot you didn't
 modify** while still rooted, and keep it:
 
@@ -252,11 +252,11 @@ python3 -m freewheel.ota dump-partition hbre --host <robot-ip> --slot a   # or -
 ```
 
 Re-flash that image (or a vendor full package that includes `hbre`) to revert. A stock
-V26.11 package does **not** include `hbre`, so it will not remove BeniBust by itself.
+V26.11 package does **not** include `hbre`, so it will not remove Latchkey by itself.
 Keeping your own dump is more reliable than hunting for a vendor package later.
 
-If you have root, `/private/freewheel` contains the BeniBust keys/host keys and
-`cam-service.bak` (if present) is the pre-BeniBust wrapper. The original camera
+If you have root, `/private/freewheel` contains the Latchkey keys/host keys and
+`cam-service.bak` (if present) is the pre-Latchkey wrapper. The original camera
 binary remains at `/usr/hobot/bin/cam-service.real`.
 
 ## Firmware tooling (`python -m freewheel.ota`)
@@ -309,7 +309,7 @@ Safety gates before any upload/install: battery ≥ 30% unless docked/charging
 
 The underlying mechanism — a package-supplied `ota_process`, a package-side
 partition allowlist, and an unsigned/root-executed `hbre` — is also a vendor
-security weakness. BeniBust is the owner-rights side; the vendor report is the
+security weakness. Latchkey is the owner-rights side; the vendor report is the
 security side. Keep both tracks:
 
 - Share the OTA/NFS/token/cloud findings with the vendor PSIRT.
@@ -319,7 +319,7 @@ security side. Keep both tracks:
 
 The vendor-facing security report is maintained privately, outside this repository.
 
-## What BeniBust does not do
+## What Latchkey does not do
 
 - No remote/network exploitation, no third-party targeting, no cloud/token use.
 - No bootloader/vbmeta/TEE/efuse writes, no anti-rollback bypass.

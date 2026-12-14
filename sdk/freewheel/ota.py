@@ -1,6 +1,6 @@
 """Owner-side firmware retrieval, package verification, and OTA upload.
 
-This module replaces everything `benibust.py` used to take from an external SDK,
+This module replaces everything `latchkey.py` used to take from an external SDK,
 using only the Python standard library plus (optionally) this SDK's own
 `MondoClient` for the Zenoh `/cmd/ota/*` control channel:
 
@@ -673,7 +673,7 @@ def pull_robot_firmware(
     """Mirror the robot's staged `all_in_one.zip` / `hbre.img` into `beni_fw/`.
 
     `all_in_one.zip` lands at `beni_fw/current_26.11/all_in_one.zip` (the path
-    `benibust.py` auto-discovers) and every other artifact keeps the robot's
+    `latchkey.py` auto-discovers) and every other artifact keeps the robot's
     own `extract_<uuid>/x5_0300/...` layout under `beni_fw/mirror/`.
     """
     client = MdUpgradeClient(host, port, scheme=scheme, bearer_token=bearer_token)
@@ -858,7 +858,7 @@ def dump_partition(
     if probe.returncode != 0:
         _fail(
             f"cannot read {node} over SSH: {(probe.stderr or probe.stdout).strip()}\n"
-            "  Needs a root shell (benibust.py) and a readable /dev/block path."
+            "  Needs a root shell (latchkey.py) and a readable /dev/block path."
         )
     lines = [ln.strip() for ln in probe.stdout.splitlines() if ln.strip()]
     resolved = lines[0] if lines else node
@@ -2414,7 +2414,7 @@ def _doctor() -> int:
         print(f"  [{mark}] {label:<20} {detail}")
         ok_all &= good
     print()
-    print("Ready for `python3 benibust.py --i-own-this-device`." if ok_all
+    print("Ready for `python3 latchkey.py --i-own-this-device`." if ok_all
           else "Resolve the '--' rows above, then re-run this doctor.")
     return 0 if ok_all else 1
 

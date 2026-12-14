@@ -1,6 +1,6 @@
-# BeniBust — release candidate for secondary verification
+# Latchkey — release candidate for secondary verification
 
-This is a **self-contained** copy of BeniBust, the owner root jailbreak for
+This is a **self-contained** copy of Latchkey, the owner root jailbreak for
 Mondo/Beni LZ110 (X5) robots, packaged so you can verify it end-to-end on your own
 hardware without the research tree.
 
@@ -13,18 +13,18 @@ own copy of the app, which is the point: nothing is bundled.
 ## What's in here
 
 ```sh
-benibust-release/
-  benibust.py                the jailbreak: build package -> upload -> install -> verify
+latchkey-release/
+  latchkey.py                the jailbreak: build package -> upload -> install -> verify
   sdk/freewheel/             the SDK (module set the build path needs)
   tools/beni_probe.py        read-only diagnostics: ports, firmware version, serial
-  docs/BENIBUST.md           scope, the key/firmware walkthrough, rollback, disclosure
+  docs/LATCHKEY.md           scope, the key/firmware walkthrough, rollback, disclosure
   requirements.txt           the two optional third-party packages
   NOTICE                     required third-party attribution for this bundle
   MANIFEST.json              every file with its sha256, plus the build commit
 ```
 
 `MANIFEST.json` pins the commit this was built from and hashes every file, so you
-can confirm you're testing what was reviewed. Run `python3 benibust.py --help`
+can confirm you're testing what was reviewed. Run `python3 latchkey.py --help`
 to see the CLI.
 
 ---
@@ -49,14 +49,14 @@ python3 -m freewheel.ota doctor       # run from the release root, with sdk/ on 
 ```
 
 > If `python3 -m freewheel.ota` can't find the package, run from the release root
-> and set `PYTHONPATH=$PWD/sdk`. `benibust.py` adds `sdk/` itself, so the
+> and set `PYTHONPATH=$PWD/sdk`. `latchkey.py` adds `sdk/` itself, so the
 > jailbreak itself needs no setup.
 
 **Safety, briefly.** Flashing writes the inactive A/B slot and reboots. Have the
 robot on a stand or in a safe area, close the Mondo app (UCP is single-session),
 and do not cut power mid-flash — that's the only genuine brick vector. `hbre` is
 not the rootfs and is not covered by `vbmeta`, so a bad `hbre` does not brick the
-boot chain; the other slot remains bootable. Full detail in `docs/BENIBUST.md`.
+boot chain; the other slot remains bootable. Full detail in `docs/LATCHKEY.md`.
 
 ---
 
@@ -79,7 +79,7 @@ the token is right, not a guess. `show-token` tells you what currently resolves.
 ### 2. `hbre.img` — from your own robot
 
 Preferred: dump the partition off the device (needs a root shell — from a previous
-BeniBust flash, or UART):
+Latchkey flash, or UART):
 
 ```sh
 python3 -m freewheel.ota dump-partition hbre --host <robot-ip>
@@ -110,10 +110,10 @@ Same two commands above fetch it (`pull-firmware` puts it at
 python3 -m freewheel.ota doctor
 
 # 2. Build only — no network, no flashing. Verifies the package it produces.
-python3 benibust.py --dry-run --i-own-this-device
+python3 latchkey.py --dry-run --i-own-this-device
 
 # 3. Read-only device check before touching anything
-python3 benibust.py --scan
+python3 latchkey.py --scan
 python3 tools/beni_probe.py --host <robot-ip>
 ```
 
@@ -143,7 +143,7 @@ exercises the same package build and verification path the flash uses.
 ## Flash it
 
 ```sh
-python3 benibust.py --i-own-this-device
+python3 latchkey.py --i-own-this-device
 ```
 
 Default payload is key-only SSH on `:2222` **plus** an AP-only telnet fallback.
@@ -156,9 +156,9 @@ ssh -p 2222 -i ~/.ssh/freewheel_ed25519 root@<robot-ip>
 Variants:
 
 ```sh
-python3 benibust.py --payload ssh    --i-own-this-device   # no telnet
-python3 benibust.py --payload telnet --i-own-this-device   # AP-only telnet
-python3 benibust.py --skip-build PKG --host <ip> --force    # flash a built package
+python3 latchkey.py --payload ssh    --i-own-this-device   # no telnet
+python3 latchkey.py --payload telnet --i-own-this-device   # AP-only telnet
+python3 latchkey.py --skip-build PKG --host <ip> --force    # flash a built package
 ```
 
 ---
@@ -167,7 +167,7 @@ python3 benibust.py --skip-build PKG --host <ip> --force    # flash a built pack
 
 **Keep a pristine `hbre.img` before you flash.** `dump-partition --slot a|b` gets
 it. A stock V26.11 package does *not* include `hbre`, so re-flashing stock will
-**not** undo BeniBust on its own; you need your own dump or a vendor full package
+**not** undo Latchkey on its own; you need your own dump or a vendor full package
 that ships `hbre`.
 
 ---
@@ -191,7 +191,7 @@ Roughly in order of value:
 5. **Rollback works** from your own dump.
 
 Please don't publish specifics of a working exploit before the vendor has been
-notified — see the disclosure section of `docs/BENIBUST.md`.
+notified — see the disclosure section of `docs/LATCHKEY.md`.
 
 ---
 

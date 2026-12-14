@@ -1,6 +1,6 @@
 """Unprivileged `ext4` image inspection and patching via `e2fsprogs`.
 
-Used by `benibust.py` and `freewheel.ota` to extract binaries from
+Used by `latchkey.py` and `freewheel.ota` to extract binaries from
 `hbre.img` (e.g. OpenSSH `sshd` from V26.09) and apply file overlays/deletes
 onto `system.img` / `mondo.img` without root privileges or loop mounts.
 
